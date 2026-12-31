@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="ja" data-langs="ja en ko">
+<head>
+<meta charset="utf-8">
+<script src="i18n.v1.js"></script>
+<script src="lang.en.v1.js"></script>
+<script src="lang.ko.v1.js"></script>
+<script src="theme.v1.js"></script>
+<script>if (/[?&]view=pl(&|$)/.test(location.search)) document.documentElement.classList.add("pl-mode");</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>怪談白物語 進行ボード | shiki365 のツール置き場</title>
+<meta name="description" content="TRPG『怪談白物語』を遊ぶときに GM が手元で使う、非公式の進行ボードです。怪談の本文とキーワード、指摘と 1D6 の判定、恐怖耐久値、勝ち負けをまとめて記録し、PL 用の画面も開けます。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="怪談白物語 進行ボード">
+<meta property="og:title" content="怪談白物語 進行ボード（非公式）">
+<meta property="og:description" content="TRPG『怪談白物語』の GM 用の進行ボード。キーワードの管理、1D6 の判定、恐怖耐久値、勝ち負けをまとめて記録し、PL に見せる画面も開けます。ルールブックと一緒にどうぞ。無料・登録不要。">
+<meta property="og:url" content="https://shiki365.github.io/hakumonogatari-board/">
+<meta property="og:image" content="https://shiki365.github.io/hakumonogatari-board/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="怪談白物語 進行ボード － GM の手元で、キーワード・判定・恐怖耐久値をまとめて記録">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  /* The shared look of the shiki365 tools ("Verdigris"): a tabletop at night (dark) and a character sheet (light).
+     This block is the same in every tool: its source is _dev/design/tool.css in the shiki365.github.io
+     repository (put in by _dev/design/apply.js). Rules for one tool only go after it, under "This tool only".
+     Ink-navy surfaces, paper-white text, one verdigris signal color that is never confused with the
+     orange warnings. Headings sit on a rule like the sections of a character sheet; every control has the
+     same visible edge; the preview is left plain so nothing looks like part of the user's design.
+     Sections: tokens (dark, light) / page / panel and tabs / rows and controls / preview column / notes. */
+  :root {
+    color-scheme: dark;
+    --bg: #10141a; --panel: #171c24; --raised: #1e242e; --line: #2c3440; --line-soft: #222a35;
+    --frame: #6b7686;   /* edges of boxes and controls: 3:1 or more against --bg and --panel */
+    --fg: #e9e6df; --muted: #9ba4ae; --accent: #5ccfc0; --link: #7fdccf;
+    --button: #5ccfc0; --button-fg: #06211d; --button-hover: #7adbce;
+    --field: #0c0f14; --control: #232b36; --control-hover: #2d3744;
+    --pick: #17302f; --warn: #ffb86b; --error: #ff8f8f; --danger-bg: #4a2529; --danger-line: #a05560;
+    --mono: Consolas, "BIZ UDGothic", ui-monospace, monospace;
+  }
+  /* Light: follows the OS, unless a choice made with the switch (theme.v1.js) sets data-theme. */
+  @media (prefers-color-scheme: light) { :root:not([data-theme=dark]) {
+    color-scheme: light;
+    --bg: #f3f0e9; --panel: #fcfbf7; --raised: #efece4; --line: #d6d1c5; --line-soft: #e7e3d9;
+    --frame: #8b8778;
+    --fg: #1b1f24; --muted: #585e66; --accent: #0e6a5c; --link: #0b5c50;
+    --button: #0e6a5c; --button-fg: #ffffff; --button-hover: #0a5448;
+    --field: #ffffff; --control: #efece4; --control-hover: #e3dfd4;
+    --pick: #dcefe9; --warn: #8a4b00; --error: #b3261e; --danger-bg: #f7dcdc; --danger-line: #c47b7b;
+  } }
+  :root[data-theme=light] {
+    color-scheme: light;
+    --bg: #f3f0e9; --panel: #fcfbf7; --raised: #efece4; --line: #d6d1c5; --line-soft: #e7e3d9;
+    --frame: #8b8778;
+    --fg: #1b1f24; --muted: #585e66; --accent: #0e6a5c; --link: #0b5c50;
+    --button: #0e6a5c; --button-fg: #ffffff; --button-hover: #0a5448;
+    --field: #ffffff; --control: #efece4; --control-hover: #e3dfd4;
+    --pick: #dcefe9; --warn: #8a4b00; --error: #b3261e; --danger-bg: #f7dcdc; --danger-line: #c47b7b;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font-family: "Yu Gothic UI", "Meiryo", system-ui, sans-serif; font-size: 13px; line-height: 1.5; }
+
+  /* ---- Page */
+  header { padding: 10px 20px 14px; border-bottom: 1px solid var(--line); }
+  .topline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin-bottom: 8px; }
+  .prefs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; }
+  h1 { margin: 0 0 4px; font-size: 18px; line-height: 1.4; letter-spacing: .02em; }
+  /* The mark: a small die seen from a corner. */
+  h1::before { content: ""; display: inline-block; width: 9px; height: 9px; margin: 0 11px 0 3px;
+               background: var(--accent); transform: rotate(45deg); vertical-align: 2px; }
+  header p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; max-width: 84em; }
+  .home-link { display: inline-block; color: var(--muted); font-size: 12px; text-decoration: none; }
+  .home-link:hover { color: var(--fg); text-decoration: underline; }
+  .home-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .lang-switch, .theme-switch { margin: 0; color: var(--muted); font-size: 12px; }
+  .lang-switch a { color: var(--link); text-underline-offset: 3px; }
+  .lang-switch a[aria-current] { color: var(--fg); font-weight: 700; text-decoration: none; }
+  .theme-switch::before { content: "◐ " / ""; }
+  .theme-switch button { background: none; border: 0; border-radius: 0; padding: 0; min-height: 0; font: inherit;
+                         color: var(--link); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .theme-switch button:hover { background: none; color: var(--fg); }
+  .theme-switch button[aria-pressed=true] { color: var(--fg); font-weight: 700; text-decoration: none; }
+
+  main { display: grid; gap: 20px; padding: 16px 20px 40px;
+         grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); align-items: start; }
+  @media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); padding-inline: 12px; } header, footer { padding-inline: 12px; } }
+
+  /* ---- Panel and tabs */
+  .panel { background: var(--panel); border: 1px solid var(--frame); border-radius: 6px; padding: 0 14px 16px; min-width: 0; }
+  .tabbar { display: flex; gap: 0; margin: 0 -14px; padding: 0; border-bottom: 1px solid var(--line);
+            position: sticky; top: 0; background: var(--raised); z-index: 2; border-radius: 5px 5px 0 0;
+            /* Labels too long for a narrow screen (another language) scroll here instead of widening the panel. */
+            overflow-x: auto; scrollbar-width: none; }
+  .tabbar button { flex: 1 0 auto; border: 0; border-radius: 0; white-space: nowrap; background: transparent;
+                   color: var(--muted); padding: 9px 6px 10px; font-size: 12.5px; }
+  .tabbar button:hover { background: transparent; color: var(--fg); }
+  .tabbar button[aria-selected=true] { color: var(--fg); font-weight: 700; background: var(--panel);
+                                        box-shadow: inset 0 -2px 0 var(--accent); }
+  .tabbar button:focus-visible { outline-offset: -2px; }
+  /* On a phone, five short tabs fit without scrolling. */
+  @media (max-width: 480px) { .tabbar button { padding-inline: 3px; font-size: 12px; } }
+
+  /* A section of the sheet: its name sits on the rule. */
+  fieldset { border: 0; border-top: 1px solid var(--line); margin: 18px 0 0; padding: 2px 0 0; min-width: 0; }
+  section > fieldset:first-child, form > fieldset:first-child { border-top-color: transparent; margin-top: 8px; }
+  legend { padding: 0 10px 0 0; color: var(--fg); font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+  legend::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 9px 0 2px;
+                   background: var(--accent); transform: rotate(45deg); vertical-align: 1px; }
+
+  /* ---- Rows and controls */
+  .row { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 10px; align-items: center; margin-top: 8px; }
+  .row > label { color: var(--muted); font-size: 12.5px; }
+  .row.wide { grid-template-columns: minmax(0, 1fr); }
+  .row.sub > label { padding-left: 10px; border-left: 2px solid var(--line); }
+  .with-value { display: grid; grid-template-columns: minmax(0, 1fr) 52px; gap: 8px; align-items: center; }
+  .with-value output, .color-alpha output { color: var(--fg); text-align: right; font-family: var(--mono); font-size: 12px;
+                                            font-variant-numeric: tabular-nums; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; }
+  .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: center; }
+  .trio span { display: grid; gap: 2px; color: var(--muted); font-size: 11px; }
+  .color-alpha { display: grid; grid-template-columns: 56px minmax(0, 1fr) 44px; gap: 8px; align-items: center; }
+  .checks { display: grid; gap: 5px; }
+
+  select, input[type=text], input[type=number], textarea {
+    width: 100%; background-color: var(--field); color: var(--fg); font: inherit;
+    border: 1px solid var(--frame); border-radius: 4px; padding: 4px 8px; min-height: 28px; }
+  /* Own arrow for the pull-downs, drawn with two gradients so it follows the theme. */
+  select { appearance: none; -webkit-appearance: none; padding-right: 26px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+  input[type=number] { font-family: var(--mono); }
+  select:hover, input[type=text]:hover, input[type=number]:hover, textarea:hover { border-color: var(--fg); }
+  input[type=color] { width: 100%; height: 28px; padding: 2px; background: var(--field);
+                      border: 1px solid var(--frame); border-radius: 4px; cursor: pointer; }
+  input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+  input[type=color]::-webkit-color-swatch { border: 0; border-radius: 2px; }
+  input[type=color]::-moz-color-swatch { border: 0; border-radius: 2px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); height: 20px; margin: 0; }
+  input[type=checkbox], input[type=radio] { accent-color: var(--accent); width: 15px; height: 15px; vertical-align: -3px; margin: 0 5px 0 0; }
+  select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 1px; }
+  .desc { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.75; }
+  .desc b { color: var(--fg); }
+  .desc code { font-family: var(--mono); color: var(--fg); }
+  .check { color: var(--fg); cursor: pointer; }
+  .tag31 { display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid var(--line); border-radius: 3px;
+           color: var(--muted); font-family: var(--mono); font-size: 10px; line-height: 1.5; vertical-align: 1px; }
+
+  button { background: var(--control); color: var(--fg); border: 1px solid var(--frame);
+           border-radius: 4px; padding: 5px 13px; font: inherit; cursor: pointer; }
+  button:hover { background: var(--control-hover); border-color: var(--fg); }
+  button.primary { background: var(--button); border-color: var(--button); color: var(--button-fg); font-weight: 700; }
+  button.primary:hover { background: var(--button-hover); border-color: var(--button-hover); }
+  button.small { padding: 3px 9px; font-size: 12px; }
+  button.danger:hover { background: var(--danger-bg); border-color: var(--danger-line); }
+  button:disabled { opacity: .45; cursor: default; }
+  .btns { display: flex; flex-wrap: wrap; gap: 5px; }
+
+  /* ---- Preview column */
+  .stage-wrap { position: sticky; top: 16px; display: grid; gap: 10px; min-width: 0; }
+  .stage { position: relative; overflow: hidden; border: 1px solid var(--frame); border-radius: 6px;
+           min-height: 240px; display: grid; place-items: center; padding: 28px 16px; }
+  .stage.bg-checker { background-color: #cfcfd6;
+    background-image: linear-gradient(45deg, #9a9aa5 25%, transparent 25% 75%, #9a9aa5 75%),
+                      linear-gradient(45deg, #9a9aa5 25%, transparent 25% 75%, #9a9aa5 75%);
+    background-size: 24px 24px; background-position: 0 0, 12px 12px; }
+  .stage.bg-dark { background-color: #26272e; }
+  .stage.bg-light { background-color: #f2f2f4; }
+  .stage.bg-scene { background: radial-gradient(ellipse at 30% 20%, #6d7fa8, transparent 60%),
+                    radial-gradient(ellipse at 80% 90%, #a8735a, transparent 55%), #2d3348; }
+  .frame-box { position: relative; outline: 1px dashed rgba(255, 64, 160, .85); outline-offset: 0; }
+  /* color-scheme must match the page inside, or Chromium paints the iframe opaque white (this page may be dark). */
+  .frame-box iframe { position: absolute; left: 0; top: 0; border: 0; background: transparent; transform-origin: 0 0; color-scheme: normal; }
+  .stage-info { position: absolute; left: 8px; bottom: 8px; padding: 1px 8px; border-radius: 3px; font-size: 11px;
+                color: #fff; background: rgba(0, 0, 0, .66); }
+
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .bar .spacer { flex: 1; }
+  .bar select { width: auto; }
+  .bar input[type=text] { width: 160px; }
+  .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--frame); border-radius: 4px; overflow: hidden; }
+  .seg button { border: 0; border-right: 1px solid var(--line); border-radius: 0; padding: 4px 11px; background: transparent; }
+  .seg button:last-child { border-right: 0; }
+  .seg button:hover { background: var(--control); }
+  .seg button[aria-pressed=true] { background: var(--fg); color: var(--bg); font-weight: 700; }
+  .status { color: var(--muted); font-size: 12px; min-height: 1.5em; margin: 0; }
+  .status.error { color: var(--error); }
+  .size-note { color: var(--fg); font-size: 12.5px; }
+  .size-note b { font-family: var(--mono); font-size: 14px; color: var(--accent); }
+
+  .tester, .source-url { background: var(--panel); border: 1px solid var(--frame); border-radius: 6px; padding: 10px 12px; display: grid; gap: 8px; }
+  .tester h2, .source-url h2 { margin: 0; font-size: 12px; color: var(--muted); font-weight: 400; }
+  .source-url .missing { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .source-url .warn { color: var(--warn); font-size: 12px; line-height: 1.7; }
+  .desc.warn-text { color: var(--warn); }
+  .custom { display: grid; grid-template-columns: 130px 110px minmax(0, 1fr); gap: 5px; align-items: center; }
+  .custom input[type=text] { width: 100%; }
+  @media (max-width: 560px) { .custom { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .custom .grow { grid-column: 1 / -1; } }
+  /* Save / copy is where the work ends: its own box with the signal color on its edge. */
+  .source-url + .bar, .tester + .bar { padding: 10px 12px; border: 1px solid var(--frame); border-radius: 6px; background: var(--raised);
+                                       box-shadow: inset 3px 0 0 var(--accent); }
+
+  details.css-out summary { cursor: pointer; color: var(--muted); }
+  details.css-out textarea { margin-top: 8px; height: 280px; font-family: var(--mono); font-size: 12px; white-space: pre; }
+
+  /* ---- Notes and footer */
+  .note { color: var(--muted); font-size: 12px; line-height: 1.85; margin: 0; }
+  .note code { font-family: var(--mono); background: var(--field); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; color: var(--fg); }
+  .note h2 { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--fg); margin: 20px 0 6px; letter-spacing: .04em; }
+  .note h2::before { content: ""; flex: none; width: 6px; height: 6px; margin-left: 2px; background: var(--accent); transform: rotate(45deg); }
+  .note h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .note ol, .note ul { margin: 6px 0; padding-left: 1.5em; }
+  .note li::marker { color: var(--accent); }
+  .note b { color: var(--fg); }
+  .note a { color: var(--link); }
+  footer { border-top: 1px solid var(--line); padding: 14px 20px 40px; color: var(--muted); font-size: 12px; line-height: 1.9; }
+  footer a { color: var(--link); }
+
+  /* The font picker dialog (pcfonts.v2.js) reads the page variables; its fixed hover colors are set here. */
+  body .pcf-dialog { border-radius: 6px; border-color: var(--frame); }
+  body .pcf-list button.pcf-item:hover { background: var(--control); }
+  body .pcf-list button.pcf-item[aria-current=true] { background: var(--pick); }
+
+  /* ---- This tool only (怪談白物語 進行ボード): the story with its keywords, the judgment, the score and the
+     players' screen (?view=pl). Keywords get their own pale violet (--kw-*), so they are never read as the
+     signal color or as a warning. The flame of the players' screen is the same in both themes. */
+  :root { --kw-bg: #2b2542; --kw-line: #b9a2f0; --flame-in: #fff4c9; --flame-out: #ffad42; }
+  @media (prefers-color-scheme: light) { :root:not([data-theme=dark]) { --kw-bg: #ece5fa; --kw-line: #6d4bb8; } }
+  :root[data-theme=light] { --kw-bg: #ece5fa; --kw-line: #6d4bb8; }
+
+  header p b { color: var(--fg); font-weight: 700; }
+  header p a, .desc a { color: var(--link); }
+  .stage-wrap { position: static; }
+
+  /* Left: who corrects, the die, the verdict */
+  .who { display: flex; flex-wrap: wrap; gap: 5px; }
+  .who button { padding: 4px 10px; }
+  .who button[aria-pressed=true] { background: var(--pick); border-color: var(--accent); font-weight: 700; }
+  .who small { margin-left: 5px; color: var(--muted); font-family: var(--mono); font-size: 11px; }
+  .who .none { color: var(--muted); font-size: 12px; }
+  .roll { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+  .faces { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; }
+  .faces button { min-width: 32px; padding: 4px 0; font-family: var(--mono); font-weight: 700; }
+  .why { margin: 6px 0 0; color: var(--warn); font-size: 12px; line-height: 1.7; }
+  .why.soft { color: var(--muted); }
+  .verdict { margin-top: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--raised);
+             font-size: 12.5px; line-height: 1.7; overflow-wrap: anywhere; }
+  .verdict.ok { box-shadow: inset 3px 0 0 var(--accent); }
+  .verdict.ng { box-shadow: inset 3px 0 0 var(--error); }
+  .verdict .head { display: block; font-weight: 700; }
+  .verdict .head.ok { color: var(--accent); }
+  .verdict .head.ng { color: var(--error); }
+  .verdict .owners { display: block; color: var(--muted); font-size: 12px; }
+  .verdict .btns { margin-top: 6px; }
+
+  /* Left: fear points, keywords, the end */
+  .hp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 6px; align-items: center; margin-top: 6px; }
+  .hp-row .nm { overflow-wrap: anywhere; }
+  .hp-row.mad .nm { color: var(--muted); text-decoration: line-through; }
+  .pips { font-family: var(--mono); letter-spacing: 1px; color: var(--accent); white-space: nowrap; }
+  .pips .lost { color: var(--muted); }
+  .pips .num { margin-left: 6px; color: var(--fg); letter-spacing: 0; }
+  .kw-play { list-style: none; margin: 6px 0 0; padding: 0; }
+  .kw-play li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 4px 0;
+                border-bottom: 1px solid var(--line-soft); overflow-wrap: anywhere; }
+  .kw-play .state { color: var(--muted); font-size: 12px; }
+  .kw-play li.fixed .word { color: var(--muted); text-decoration: line-through; }
+  .kw-play li.fixed .state { color: var(--accent); }
+
+  /* Left: the story tab and the players tab */
+  textarea#text { min-height: 260px; resize: vertical; line-height: 1.8; }
+  textarea#memo { resize: vertical; }
+  .chips { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+  .chips li { display: inline-flex; align-items: center; gap: 4px; padding: 1px 2px 1px 9px; border: 1px solid var(--kw-line);
+              border-radius: 14px; background: var(--kw-bg); overflow-wrap: anywhere; }
+  .chips li.absent { border-style: dashed; }
+  .chips small { color: var(--muted); font-size: 11px; }
+  .chips button { border: 0; background: transparent; min-height: 0; padding: 0 7px; border-radius: 10px; line-height: 1.6; }
+  .pl-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 70px 58px auto; gap: 6px; align-items: end; margin-top: 8px; }
+  .pl-row + .pl-row { padding-top: 8px; border-top: 1px solid var(--line-soft); }
+  .pl-row label { display: grid; gap: 2px; min-width: 0; color: var(--muted); font-size: 11px; }
+  .pl-row .del { margin-bottom: 1px; }
+  @media (max-width: 480px) { .pl-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
+                              .pl-row label:nth-child(-n+2) { grid-column: span 3; } .pl-row .del { justify-self: end; } }
+  .palette { display: grid; gap: 4px; margin-top: 8px; }
+  .palette div { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+  .palette code { font-family: var(--mono); background: var(--field); border: 1px solid var(--line); border-radius: 3px; padding: 1px 6px; }
+  .palette .nm { color: var(--muted); font-size: 12px; min-width: 4em; overflow-wrap: anywhere; }
+
+  /* Right: the score */
+  .score { display: grid; gap: 10px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--frame); border-radius: 6px; }
+  .track { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .track .label { color: var(--muted); font-size: 12px; }
+  .track b { font-family: var(--mono); font-size: 16px; font-variant-numeric: tabular-nums; }
+  .boxes { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+  .boxes i { width: 14px; height: 14px; border: 1px solid var(--frame); border-radius: 3px; }
+  .boxes i.on { background: var(--accent); border-color: var(--accent); }
+  .boxes i.shown { background: var(--kw-bg); border-color: var(--kw-line); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+  .card { display: grid; gap: 1px; align-content: start; min-width: 0; padding: 6px 9px; border: 1px solid var(--line); border-radius: 4px; }
+  .card .nm { font-weight: 700; overflow-wrap: anywhere; }
+  .card .sub { color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
+  .card.mad { border-style: dashed; }
+  .card.mad .nm { color: var(--muted); }
+  .badge { display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid var(--error); border-radius: 3px;
+           color: var(--error); font-size: 10.5px; font-weight: 400; line-height: 1.5; vertical-align: 1px; }
+  .banner { margin: 0; padding: 8px 12px; border-radius: 4px; background: var(--raised); font-weight: 700; line-height: 1.6;
+            box-shadow: inset 3px 0 0 var(--accent); }
+  .banner.gm-mad, .banner.gm-story { box-shadow: inset 3px 0 0 var(--error); }
+  .score .empty { margin: 0; color: var(--muted); font-size: 12px; }
+
+  /* Right: the story as the GM reads it */
+  .legend { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; color: var(--muted); font-size: 12px; }
+  .stage.story-stage { display: block; place-items: normal; min-height: 220px; max-height: 66vh; overflow: auto;
+                       padding: 14px 18px; background: var(--field); }
+  .story { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 2; }
+  .story .empty { color: var(--muted); font-size: 13px; white-space: normal; }
+  .story mark, .legend mark { background: var(--kw-bg); color: inherit; border-bottom: 2px solid var(--kw-line); border-radius: 2px; padding: 0 1px; }
+  .story mark { cursor: pointer; }
+  .story del, .legend del { color: var(--muted); }
+  .story ins, .legend ins { text-decoration: none; font-weight: 700; background: var(--pick); border-radius: 2px; padding: 0 2px; }
+  .story ins { cursor: pointer; }
+  .story .swap.kw ins { box-shadow: inset 0 -2px 0 var(--accent); }
+  .story.hide-orig del { display: none; }
+  .chat-line { margin: 0; color: var(--fg); font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
+  .chat-line.empty { color: var(--muted); font-size: 12px; }
+  details.log { background: var(--panel); border: 1px solid var(--frame); border-radius: 6px; padding: 8px 12px; }
+  details.log summary { cursor: pointer; color: var(--muted); }
+  details.log ol { margin: 6px 0 8px; padding-left: 2.4em; font-size: 12.5px; line-height: 1.75; overflow-wrap: anywhere; }
+  details.log li::marker { color: var(--muted); font-family: var(--mono); font-size: 11px; }
+  details.log .empty { margin: 6px 0; color: var(--muted); font-size: 12px; }
+
+  /* The players' screen (?view=pl): only what the players may know, large enough to share */
+  html.pl-mode body > header, html.pl-mode body > main, html.pl-mode body > footer { display: none; }
+  .pl-view { max-width: 1080px; margin: 0 auto; padding: 22px 24px 28px; display: grid; gap: 16px; font-size: 15px; }
+  .pl-head { display: flex; align-items: center; gap: 16px; }
+  .pl-kicker { margin: 0; color: var(--muted); font-size: 13px; letter-spacing: .12em; }
+  .pl-title { margin: 2px 0 0; font-size: 24px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+  .candle { position: relative; flex: none; width: 24px; height: 50px; }
+  .candle::before { content: ""; position: absolute; left: 6px; right: 6px; bottom: 0; height: 27px; border-radius: 3px 3px 2px 2px;
+                    background: var(--fg); opacity: .82; }
+  .candle i { position: absolute; left: 50%; bottom: 26px; width: 13px; height: 21px; margin-left: -6.5px; transform-origin: 50% 100%;
+              border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+              background: radial-gradient(ellipse at 50% 72%, var(--flame-in) 0 28%, var(--flame-out) 68%, transparent 71%); }
+  .candle.out i { visibility: hidden; }
+  .pl-wait { margin: 0; padding: 16px; border: 1px dashed var(--frame); border-radius: 8px; color: var(--muted); line-height: 1.8; }
+  .pl-body { display: grid; gap: 16px; }
+  .pl-box { min-width: 0; padding: 12px 16px; background: var(--panel); border: 1px solid var(--frame); border-radius: 8px; }
+  .pl-box h2 { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 8px; color: var(--muted); font-size: 13px; font-weight: 400; letter-spacing: .08em; }
+  .pl-box h2 b { color: var(--fg); font-family: var(--mono); font-size: 16px; letter-spacing: 0; }
+  .pl-box h2.later { margin-top: 14px; }
+  .pl-last { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
+  .pl-die { width: 72px; height: 72px; display: grid; place-items: center; border: 2px solid var(--frame); border-radius: 14px;
+            font: 700 36px var(--mono); }
+  .pl-last.ok .pl-die { border-color: var(--accent); color: var(--accent); }
+  .pl-last.ng .pl-die { border-color: var(--error); color: var(--error); }
+  .pl-verdict { margin: 0; font-size: 21px; font-weight: 700; line-height: 1.5; }
+  .pl-last.ok .pl-verdict { color: var(--accent); }
+  .pl-last.ng .pl-verdict { color: var(--error); }
+  .pl-words { margin: 2px 0 0; font-size: 19px; line-height: 1.6; overflow-wrap: anywhere; }
+  .pl-sub { margin: 2px 0 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+  .pl-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 720px) { .pl-grid { grid-template-columns: minmax(0, 1fr); } .pl-view { padding-inline: 12px; } }
+  .pl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .pl-list li { font-size: 17px; line-height: 1.5; overflow-wrap: anywhere; }
+  .pl-list .by { color: var(--muted); font-size: 13px; }
+  .pl-list .q { color: var(--muted); letter-spacing: .25em; }
+  .pl-list .hint { color: var(--kw-line); }
+  .pl-list.small li { font-size: 13.5px; }
+  .pl-players { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+  .pl-players .card { padding: 8px 10px; }
+  .pl-players .card .nm { font-size: 16px; }
+  .pl-players .pips { font-size: 16px; }
+  .pl-result { margin: 0; padding: 14px 18px; font-size: 20px; }
+  .pl-foot { margin: 0; color: var(--muted); font-size: 12px; text-align: center; }
+
+  @keyframes pl-pop { from { transform: scale(.82); opacity: .35; } to { transform: none; opacity: 1; } }
+  @keyframes flicker { 0% { transform: scale(1) rotate(-2deg); opacity: .96; } 50% { transform: scale(.92, 1.07) rotate(2deg); opacity: .82; }
+                       100% { transform: scale(1.05, .95) rotate(-1deg); opacity: 1; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .pl-last.pop .pl-die { animation: pl-pop .35s ease-out; }
+    .candle i { animation: flicker 2.6s ease-in-out infinite alternate; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topline">
+    <a class="home-link" href="https://shiki365.github.io/">‹ shiki365 のツール置き場</a>
+    <div class="prefs">
+      <p class="lang-switch" data-lang-switch></p>
+      <p class="theme-switch" data-theme-switch></p>
+    </div>
+  </div>
+  <h1>怪談白物語 進行ボード</h1>
+  <p data-i18n>TRPG『怪談白物語』（サークルないつお＠おまじなラジオ）を遊ぶときに、GM が手元で使う<b>非公式</b>の進行ボードです。怪談の本文とキーワード、指摘と判定、恐怖耐久値、勝ち負けをまとめて記録し、PL に見せる画面も別に開けます。<b>ルールの説明は入っていません。ルールブック（『<a href="https://omaegagmna.booth.pm/items/816008">TRPGおまじな大饗宴</a>』収録）を読んでから使ってください。</b></p>
+</header>
+
+<main>
+  <!-- Left: the play controls, the story, the players, saving. -->
+  <div class="panel">
+    <nav class="tabbar" role="tablist">
+      <button type="button" role="tab" data-tab="play" aria-selected="true">進行</button>
+      <button type="button" role="tab" data-tab="story" aria-selected="false">怪談</button>
+      <button type="button" role="tab" data-tab="players" aria-selected="false">参加者</button>
+      <button type="button" role="tab" data-tab="save" aria-selected="false">保存</button>
+    </nav>
+
+    <section data-tab-panel="play">
+      <fieldset>
+        <legend>指摘と判定</legend>
+        <div class="row"><label id="whoLabel">指摘した人</label><div class="who" id="who" role="group" aria-labelledby="whoLabel" translate="no"></div></div>
+        <div class="row"><label for="from">どの言葉を</label><input type="text" id="from" placeholder="例: 白い手" autocomplete="off"></div>
+        <div class="row"><label for="to">何に</label><input type="text" id="to" placeholder="例: 軍手" autocomplete="off"></div>
+        <div class="row"><label for="kw">キーワード</label><select id="kw" translate="no"></select></div>
+        <p class="desc" id="fromInfo"></p>
+        <div class="row wide"><div class="roll">
+          <button type="button" class="primary" id="roll">ダイスを振る（1D6）</button>
+          <span class="faces" role="group" aria-label="ほかで振った出目を入れる">出た目
+            <button type="button" data-face="1">1</button><button type="button" data-face="2">2</button><button type="button" data-face="3">3</button><button type="button" data-face="4">4</button><button type="button" data-face="5">5</button><button type="button" data-face="6">6</button>
+          </span>
+        </div></div>
+        <p class="why" id="why" hidden></p>
+        <p class="desc">ココフォリアや本物のダイスで振ったときは、出た目の数を押します。指摘した人の数字以外が出たら成功です。</p>
+        <div class="verdict" id="verdict" aria-live="polite" translate="no" hidden></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>恐怖耐久値</legend>
+        <div id="hpList" translate="no"></div>
+        <p class="desc">職業の能力などで、増やしたり減らしたりするときに使います。</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>キーワード</legend>
+        <ul class="kw-play" id="kwPlay" translate="no"></ul>
+        <p class="desc">「公開」は、まだ直していないキーワードを PL に 1 つ教えるときに使います。</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>おしまい</legend>
+        <div class="row wide"><span class="btns">
+          <button type="button" id="endScary">怖い話のまま終わった（GM の勝ち）</button>
+          <button type="button" id="endSafe">怖くなくなった（引き分け）</button>
+        </span></div>
+        <p class="desc">キーワードを全部直すか、PL が全員発狂すると、その場で決着します。最後まで話したら、怖い話のままだったかを全員で決めて押します。</p>
+        <div class="row wide"><span class="btns"><button type="button" class="danger" id="newGame">記録を消して新しいゲーム</button></span></div>
+      </fieldset>
+    </section>
+
+    <section data-tab-panel="story" hidden>
+      <fieldset>
+        <legend>見本の怪談</legend>
+        <div class="row wide"><span class="pair" style="grid-template-columns: minmax(0, 1fr) auto;">
+          <select id="sample" aria-label="見本の怪談"></select>
+          <button type="button" id="loadSample">読み込む</button>
+        </span></div>
+        <p class="desc">このツールのために書いた短い怪談です（ルールブックのものではありません）。キーワードも 10 個入っています。読み込むと、いまの本文・キーワード・記録は置き換わります。</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>第百話の怪談</legend>
+        <div class="row"><label for="title">題</label><input type="text" id="title" placeholder="例: 踊り場の噂" autocomplete="off"></div>
+        <div class="row wide"><textarea id="text" rows="12" aria-label="怪談の本文" placeholder="ここに、GM が話す怪談の本文を書くか貼ります。"></textarea></div>
+        <div class="row wide"><label class="check"><input type="checkbox" id="showTitle"> 題を PL 用の画面に出す</label></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>キーワード</legend>
+        <div class="row wide"><span class="pair" style="grid-template-columns: minmax(0, 1fr) auto;">
+          <input type="text" id="newKw" placeholder="キーワード" aria-label="足すキーワード" autocomplete="off">
+          <button type="button" id="addKw">足す</button>
+        </span></div>
+        <div class="row wide"><span class="btns"><button type="button" class="small" id="kwFromText">本文で選んだ言葉を足す</button></span></div>
+        <ul class="chips" id="chips" translate="no"></ul>
+        <p class="desc" id="kwCount"></p>
+        <div class="row wide"><label class="check"><input type="checkbox" id="showCount"> キーワードの数を PL 用の画面に出す</label></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>GM のメモ</legend>
+        <div class="row wide"><textarea id="memo" rows="3" aria-label="GM のメモ" placeholder="自分だけが見るメモ（話し手の特徴など）"></textarea></div>
+        <p class="desc">メモは PL 用の画面にも、チャットに貼る文にも出ません。</p>
+      </fieldset>
+    </section>
+
+    <section data-tab-panel="players" hidden>
+      <fieldset>
+        <legend>プレイヤー</legend>
+        <div id="plRows" translate="no"></div>
+        <div class="row wide"><span class="btns"><button type="button" id="addPl">PL を足す</button></span></div>
+        <p class="desc">職業と恐怖耐久値は、ルールブックを見て入れてください（このツールに職業のデータは入っていません）。数字は 1〜6 から、ほかの人と重ならないように決めます。</p>
+        <p class="desc warn-text" id="plWarn" translate="no" hidden></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>チャットパレット</legend>
+        <div class="palette" id="palette" translate="no"></div>
+        <p class="desc" data-i18n>ココフォリアなど BCDice が使えるオンセツールでは、<code>1D6!=3</code> と打つと「3 以外が出たら成功」と判定されます。各 PL のチャットパレットに入れておけば、振るだけで成否が出ます。出た目は「進行」タブで押してください。</p>
+      </fieldset>
+    </section>
+
+    <section data-tab-panel="save" hidden>
+      <fieldset>
+        <legend>保存</legend>
+        <div class="row wide"><span class="btns">
+          <button type="button" id="saveProject">ファイルに保存</button>
+          <button type="button" id="openProject">ファイルを開く</button>
+          <button type="button" class="danger" id="resetAll">最初からやり直す</button>
+        </span></div>
+        <input type="file" id="projectFile" accept=".json,application/json" hidden>
+        <p class="desc" data-i18n>本文・キーワード・参加者・記録は、このブラウザに自動で保存されます。どこにも送られません。別の PC で続けるときや、作った怪談を取っておくときは、ファイルに保存してください（<code>.hakumonogatari.json</code>）。</p>
+      </fieldset>
+    </section>
+  </div>
+
+  <!-- Right: the score, the story as the GM reads it, the text for the chat, the record. -->
+  <div class="stage-wrap">
+    <div class="bar">
+      <button type="button" id="openPl">PL 用の画面を開く</button>
+      <span class="spacer"></span>
+      <button type="button" class="small" id="undo" title="元に戻す (Ctrl+Z)">↶ 戻す</button>
+      <button type="button" class="small" id="redo" title="やり直す (Ctrl+Y)">↷ 進む</button>
+    </div>
+
+    <div class="score" id="score" translate="no"></div>
+
+    <div class="bar">
+      <b id="storyName">いまの本文</b>
+      <span class="legend"><span><mark>キーワード</mark></span><span><del>前</del><ins>後</ins> 書き換えた言葉</span></span>
+      <span class="spacer"></span>
+      <label class="check"><input type="checkbox" id="showOrig" checked> 書き換える前の言葉も出す</label>
+    </div>
+    <div class="stage story-stage" id="storyStage" role="group" aria-labelledby="storyName">
+      <div class="story" id="story" translate="no"></div>
+    </div>
+
+    <div class="tester">
+      <h2>チャットに貼る文（いまの結果）</h2>
+      <p class="chat-line" id="lastLine" translate="no"></p>
+    </div>
+    <div class="bar">
+      <span class="desc">PL に見せてよいことだけが入ります。</span>
+      <span class="spacer"></span>
+      <button type="button" id="copySummary">経過をコピー</button>
+      <button type="button" id="copyLast">いまの結果をコピー</button>
+    </div>
+    <p class="status" id="status" role="status">読み込み中...</p>
+
+    <details class="log" open>
+      <summary>記録</summary>
+      <ol id="log" translate="no"></ol>
+      <div class="btns"><button type="button" class="small" id="copyLog">記録をコピー</button></div>
+    </details>
+
+    <div class="note">
+      <h2>使い方</h2>
+      <ol>
+        <li>「怪談」タブで、GM が話す怪談の本文を貼り、キーワードを決めます（基本は 10 個）。見本の怪談もあります。</li>
+        <li>「参加者」タブで PL を足し、職業・恐怖耐久値・数字（1〜6）を入れます。</li>
+        <li>画面共有で遊ぶときは「PL 用の画面を開く」で別の窓を開き、その窓だけを共有します。</li>
+        <li>怪談を話し、PL に指摘されたら、「いまの本文」で言葉を選ぶ（または「どの言葉を」に打ち込む）→ 何に変えるかを入れる → 「ダイスを振る」か出た目を押す。成功すると、本文の言葉が書き換わります。</li>
+        <li>最後まで話したら、「おしまい」のボタンで決着をつけます。</li>
+      </ol>
+      <h2>知っておいてほしいこと</h2>
+      <ul>
+        <li data-i18n>『怪談白物語』は、サークルないつお＠おまじなラジオの作品です（『<a href="https://omaegagmna.booth.pm/items/816008">TRPGおまじな大饗宴</a>』収録）。このツールは、サークルの「<a href="https://omaegagmna.jimdosite.com/%E3%82%B5%E3%83%BC%E3%82%AF%E3%83%AB%E7%B4%B9%E4%BB%8B/">作品の諸注意</a>」（非営利のデジタルでの活動を許諾）に沿って作った非公式のファンツールで、無料・広告なしです。</li>
+        <li>ルールブックの文章・職業・話し手の特徴・怪談は入っていません。遊び方はルールブックで確かめてください。</li>
+        <li>入れた怪談や名前は、このブラウザの中だけで扱い、どこにも送りません。</li>
+        <li>PL 用の画面は、同じブラウザで開いた別の窓（タブ）にだけ映ります。OBS のブラウザソースには届かないので、配信ではウィンドウキャプチャを使ってください。GM の画面には本文とキーワードが出るので、共有しないでください。</li>
+        <li>見本の怪談は、このツールのために書いたものです。遊ぶときや配信で自由に使えます。ほかの人が書いた怪談を使うときは、その作者の決まりに従ってください。</li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<!-- The players' screen (?view=pl): filled by app.v1.js from what the board shares. -->
+<div class="pl-view" id="plView" hidden>
+  <div class="pl-head">
+    <span class="candle" id="plCandle" aria-hidden="true"><i></i></span>
+    <div>
+      <p class="pl-kicker">百物語　第百話</p>
+      <p class="pl-title" id="plTitle" translate="no"></p>
+    </div>
+  </div>
+  <p class="pl-wait" id="plWait">GM の進行ボードをこの画面と同じブラウザで開くと、ここに映ります。</p>
+  <div class="pl-body" id="plBody" translate="no" hidden></div>
+  <p class="pl-foot">TRPG『怪談白物語』（サークルないつお＠おまじなラジオ）の非公式の進行ボード</p>
+</div>
+
+<footer>
+  ブラウザだけで動く無料ツールです。<br>
+  <span data-i18n>TRPG『怪談白物語』（『TRPGおまじな大饗宴』収録）の著作権は、サークルないつお＠おまじなラジオにあります。このツールはファンが作った<strong>非公式</strong>のもので、サークルとは関係ありません。</span><br>
+  <span data-i18n>ルールブック: <a href="https://omaegagmna.booth.pm/items/816008">BOOTH</a> ・ サークルの<a href="https://omaegagmna.jimdosite.com/">公式サイト</a></span><br>
+  <a href="https://shiki365.github.io/">ほかのツールも見る（shiki365 のツール置き場）</a> ・ <a href="https://shiki365.github.io/#contact">不具合の報告・感想</a> ・ <a href="https://marshmallow-qa.com/jisg2c3imbza76d">ほしいツールの要望（マシュマロ）</a><br>
+  <span>v1.0</span> ・ <span>最終更新</span> 2026-12-31
+</footer>
+
+<script src="stories.v1.js"></script>
+<script src="model.v1.js"></script>
+<script src="app.v1.js"></script>
+</body>
+</html>

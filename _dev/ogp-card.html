@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ogp card</title>
+<!-- Not part of the tool: the source of ogp.png (1200x630), in the same look as the other tools' cards
+     (shiki365.github.io/_dev/design/ogp/make-ogp.js, "side" layout). The right side is the real players'
+     screen, filled by ogp-seed.html in the same browser profile. -->
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  * { box-sizing: border-box; }
+  body { display: flex; gap: 40px; padding: 52px 48px 52px 56px; background: #10141a; color: #e9e6df;
+         font-family: "Yu Gothic UI", "Meiryo", "Noto Sans CJK JP", sans-serif; }
+  .text { flex: 0 0 470px; display: flex; flex-direction: column; }
+  .kicker { color: #5ccfc0; font-size: 22px; font-weight: 700; letter-spacing: .08em; }
+  h1 { margin: 4px 0 0; font-size: 46px; line-height: 1.3; font-weight: 700; display: flex; align-items: center; gap: 16px; }
+  h1::before { content: ""; flex: none; width: 18px; height: 18px; margin-left: 5px; background: #5ccfc0; transform: rotate(45deg); }
+  h1 small { display: block; font-size: 46px; }
+  .tagline { margin: 18px 0 0; color: #cfcdc6; font-size: 25px; line-height: 1.65; }
+  .foot { margin-top: auto; display: flex; flex-direction: column; gap: 6px; color: #9ba4ae; font-size: 19px; }
+  .foot b { color: #e9e6df; }
+  .foot .url { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 18px; }
+  .right { flex: 1; min-width: 0; position: relative; border: 1px solid #6b7686; border-radius: 8px; overflow: hidden; background: #10141a; }
+  /* The players' screen at 900px wide, shown at 0.64 */
+  .right iframe { position: absolute; left: 0; top: 0; width: 900px; height: 820px; border: 0; transform: scale(.64); transform-origin: 0 0; color-scheme: normal; }
+</style>
+</head>
+<body>
+  <div class="text">
+    <div class="kicker">TRPG『怪談白物語』の非公式ツール</div>
+    <h1><span>怪談白物語<small>進行ボード</small></span></h1>
+    <p class="tagline">キーワード・1D6 の判定・恐怖耐久値・勝ち負けを、GM の手元でまとめて記録。PL に見せる画面も開けます</p>
+    <div class="foot"><span>ルールブックと一緒に・<b>無料</b>・登録不要</span><span class="url">shiki365.github.io/hakumonogatari-board</span></div>
+  </div>
+  <div class="right"><iframe src="../?view=pl&amp;lang=ja" title="PL 用の画面"></iframe></div>
+</body>
+</html>

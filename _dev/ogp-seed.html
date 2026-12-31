@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ogp seed</title>
+<!-- Not part of the tool. Run once in the headless browser profile that takes ogp.png (see _dev/make-ogp.sh):
+     plays a short sample game with the real model and leaves what the players' screen reads in localStorage. -->
+<script src="../stories.v1.js"></script>
+<script src="../model.v1.js"></script>
+</head>
+<body>
+<script>
+  "use strict";
+  const M = window.HakuModel, s = window.HakuStories.get("steps", "ja");
+  const st = M.defaultState();
+  st.story.title = s.title;
+  st.story.text = s.text;
+  st.story.keywords = s.keywords.map(word => ({ id: M.newId(st, "k"), word }));
+  // Made-up names; no occupation (the tool has no occupation data).
+  for (const [name, hp, num] of [["ミナト", 3, 1], ["ユキ", 4, 2], ["ハル", 3, 3], ["ソラ", 5, 4]]) {
+    st.players.push({ id: M.newId(st, "p"), name, job: "", hp, num });
+  }
+  const kw = word => (st.story.keywords.find(k => k.word === word) || {}).id || null;
+  const play = (i, from, to, face) => {
+    const p = st.players[i];
+    st.events.push({ type: "check", id: M.newId(st, "e"), by: p.id, from, to, kw: kw(from), face, ok: face !== p.num, force: false });
+  };
+  play(0, "鏡", "おにぎり", 5);
+  play(1, "踊り場", "ダンスホール", 3);
+  play(2, "足音", "拍手", 3);
+  play(3, "足音", "拍手", 6);
+  play(0, "白い手", "軍手", 2);
+  localStorage.setItem("hakumonogatari-board.public", JSON.stringify(M.publicState(st, M.derive(st))));
+  localStorage.setItem("shiki365.theme", "dark");
+  document.body.textContent = "seeded";
+</script>
+</body>
+</html>
